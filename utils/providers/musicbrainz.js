@@ -1,8 +1,7 @@
-import { createRequire } from 'module';
-const require = createRequire(import.meta.url);
-const { MusicBrainzApi } = require('musicbrainz-api');
+import { MusicBrainzApi } from 'musicbrainz-api';
 import axios from 'axios';
-const debug =  require('debug')('music-organizer:musicbrainz');
+import createDebug from 'debug';
+const debug = createDebug('music-organizer:musicbrainz');
 
 const mbApi = new MusicBrainzApi({
   appName: 'MusicOrganizerCLI',
@@ -18,7 +17,7 @@ export async function fetchFromMusicBrainz({ artist, title, original }) {
 
     debug(`searching for ${query}`);  
 
-    const search = await mbApi.search('recording', { query }, { limit: 3 });
+    const search = await mbApi.search('recording', { query, limit: 3 });
     debug(`recording search results: `, search);
 
     const rec = search.recordings?.[0];

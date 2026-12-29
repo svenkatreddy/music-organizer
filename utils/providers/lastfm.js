@@ -2,7 +2,7 @@ import axios from 'axios';
 
 export async function fetchFromLastFM(query, apiKey) {
   try {
-    const response = await axios.get('http://ws.audioscrobbler.com/2.0/', {
+    const response = await axios.get('https://ws.audioscrobbler.com/2.0/', {
       params: {
         method: 'track.search',
         track: query,
