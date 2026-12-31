@@ -76,7 +76,7 @@ describe('fetchFromProviders()', () => {
   it('falls through to Last.fm with the file name when artist is missing', async () => {
     let lastFmQuery;
     const result = await fetchFromProviders(
-      { artist: '', title: 'Only Title', original: 'Only Title' },
+      { artist: '', title: '', original: 'File Name Only' },
       {},
       {
         musicBrainz: async () => ({}),
@@ -87,7 +87,7 @@ describe('fetchFromProviders()', () => {
         },
       }
     );
-    assert.strictEqual(lastFmQuery, 'Only Title');
+    assert.strictEqual(lastFmQuery, 'File Name Only');
     assert.strictEqual(result.artist, 'Found Artist');
   });
 

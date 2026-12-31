@@ -3,6 +3,10 @@
   "name": "@svenkatreddy/music-organizer",
   "version": "0.1.1",
   "description": "Organize music using metadata from local files tag data and online services like MusicBrainz, Spotify, and Last.fm",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/svenkatreddy/music-organizer.git"
+  },
   "main": "index.js",
   "bin": {
     "music-organizer": "./index.js"
