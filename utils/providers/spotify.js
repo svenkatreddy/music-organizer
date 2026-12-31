@@ -1,6 +1,4 @@
-import { createRequire } from 'module';
-const require = createRequire(import.meta.url);
-const SpotifyWebApi = require('spotify-web-api-node');
+import SpotifyWebApi from 'spotify-web-api-node';
 
 export async function fetchFromSpotify(query, clientId, clientSecret) {
   const spotify = new SpotifyWebApi({ clientId, clientSecret });

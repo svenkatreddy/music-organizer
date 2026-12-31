@@ -1,5 +1,3 @@
-import { createRequire } from 'module';
-const require = createRequire(import.meta.url);
 import fs from 'fs-extra';
 import axios from 'axios';
 import path from 'path';
@@ -8,9 +6,10 @@ import NodeID3 from 'node-id3';
 import crypto from 'crypto';
 import pLimit from 'p-limit';
 import { fetchFromProviders } from './providers/index.js';
-const debug =  require('debug')('music-organizer:organizer');
+import createDebug from 'debug';
+const debug = createDebug('music-organizer:organizer');
 
-function parseFilename(filename) {
+export function parseFilename(filename) {
   const name = filename.replace(/\.[^/.]+$/, ''); // remove extension
   const parts = name.split(' - ');
   if (parts.length >= 2) {
@@ -26,18 +25,18 @@ function parseFilename(filename) {
 }
 
 
-function sanitize(name) {
+export function sanitize(name) {
   return name ? name.replace(/[^a-z0-9 \-_]/gi, '').trim() : 'Unknown';
 }
 
-function applyFormat(format, tags, originalName) {
+export function applyFormat(format, tags, originalName) {
   return format.replace(/{(\w+)}/g, (_, key) => {
     if (key === 'original') return sanitize(originalName);
     return sanitize(tags[key] || 'Unknown');
   });
 }
 
-async function getAllAudioFiles(dir) {
+export async function getAllAudioFiles(dir) {
   const files = [];
   const entries = await fs.readdir(dir, { withFileTypes: true });
 
@@ -53,7 +52,14 @@ async function getAllAudioFiles(dir) {
   return files;
 }
 
-export async function organizeDirectory(inputDir, outputDir, options) {
+export async function organizeDirectory(inputDir, outputDir, options = {}) {
+  options = {
+    concurrency: 4,
+    format: '{artist}/{album}/{title}',
+    dryRun: false,
+    embedArt: false,
+    ...options,
+  };
   const trackingFile = path.join(inputDir, '.music-organizer-tracking.json');
   const tracking = fs.existsSync(trackingFile) ? await fs.readJson(trackingFile) : {};
   const files = await getAllAudioFiles(inputDir);

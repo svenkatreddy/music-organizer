@@ -45,3 +45,8 @@ music-organizer organize ./input ./output \
 ## License
 
 MIT
+
+## Development
+
+Node 22.12 or newer is required. Run the tests with `npm test`. The tests
+use stubbed metadata providers and make no network calls.

@@ -1,5 +1,6 @@
-const assert = require('assert');
-const { sanitize, applyFormat } = require('../utils/organizer');
+import assert from 'node:assert';
+import { sanitize, applyFormat, parseFilename } from '../utils/organizer.js';
+import { fetchFromProviders } from '../utils/providers/index.js';
 
 describe('sanitize()', () => {
   it('should remove special characters', () => {
@@ -34,5 +35,72 @@ describe('applyFormat()', () => {
 
   it('should support {original}', () => {
     assert.strictEqual(applyFormat('{original}', tags, 'OriginalName'), 'OriginalName');
+  });
+});
+
+describe('parseFilename()', () => {
+  it('splits artist and title', () => {
+    assert.deepStrictEqual(parseFilename('Some Artist - Some Title.mp3'), {
+      artist: 'Some Artist',
+      title: 'Some Title',
+    });
+  });
+
+  it('keeps a plain name as the title', () => {
+    assert.deepStrictEqual(parseFilename('Just A Title.flac'), {
+      artist: '',
+      title: 'Just A Title',
+    });
+  });
+});
+
+describe('fetchFromProviders()', () => {
+  it('passes a real query to the Spotify fallback', async () => {
+    let spotifyQuery;
+    const result = await fetchFromProviders(
+      { artist: 'Some Artist', title: 'Some Title', original: 'Some Artist - Some Title' },
+      { spotifyClientId: 'id', spotifyClientSecret: 'secret' },
+      {
+        musicBrainz: async () => { throw new Error('down'); },
+        spotify: async (query) => {
+          spotifyQuery = query;
+          return { title: 'Some Title', artist: 'Some Artist' };
+        },
+        lastFm: async () => ({}),
+      }
+    );
+    assert.strictEqual(spotifyQuery, 'Some Artist Some Title');
+    assert.strictEqual(result.artist, 'Some Artist');
+  });
+
+  it('falls through to Last.fm with the file name when artist is missing', async () => {
+    let lastFmQuery;
+    const result = await fetchFromProviders(
+      { artist: '', title: '', original: 'File Name Only' },
+      {},
+      {
+        musicBrainz: async () => ({}),
+        spotify: async () => { throw new Error('down'); },
+        lastFm: async (query) => {
+          lastFmQuery = query;
+          return { title: 'Only Title', artist: 'Found Artist' };
+        },
+      }
+    );
+    assert.strictEqual(lastFmQuery, 'File Name Only');
+    assert.strictEqual(result.artist, 'Found Artist');
+  });
+
+  it('returns an empty object when every provider fails', async () => {
+    const result = await fetchFromProviders(
+      { artist: 'A', title: 'T', original: 'A - T' },
+      {},
+      {
+        musicBrainz: async () => { throw new Error('down'); },
+        spotify: async () => { throw new Error('down'); },
+        lastFm: async () => { throw new Error('down'); },
+      }
+    );
+    assert.deepStrictEqual(result, {});
   });
 });
